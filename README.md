@@ -1,5 +1,7 @@
 # Verifiable audit log (Merkle tree + Ed25519)
 
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/Fhionnghaile/crypto-audit-log/badge)](https://securityscorecards.dev/viewer/?uri=github.com/Fhionnghaile/crypto-audit-log)
+
 <!-- at-a-glance -->
 > **An append-only log where any change to a past entry is cryptographically detectable in O(log n).**  
 > **Result:** 4 exhaustive suites — inclusion for every leaf to n=24, consistency for every (m,n), forged-checkpoint rejection.  

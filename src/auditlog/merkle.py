@@ -48,6 +48,8 @@ def verify_inclusion(leaf: bytes, m: int, n: int, proof: list[bytes], root: byte
     fn, sn = m, n - 1
     r = leaf
     for sibling in proof:
+        if sn == 0:          # RFC 9162 2.1.3.2: the proof is longer than the tree is deep
+            return False
         if (fn & 1) or fn == sn:
             r = node_hash(sibling, r)
             while fn != 0 and not (fn & 1):
@@ -57,7 +59,10 @@ def verify_inclusion(leaf: bytes, m: int, n: int, proof: list[bytes], root: byte
             r = node_hash(r, sibling)
         fn >>= 1
         sn >>= 1
-    return fn == 0 and r == root
+    # RFC 9162: sn must reach 0 exactly. Checking fn alone let a proof verify against a
+    # claimed tree size other than the one it was built for (found by mutation-driven tests,
+    # 28 Nov 2026).
+    return sn == 0 and r == root
 
 def _subproof(m: int, leaves: list[bytes], b: bool) -> list[bytes]:
     n = len(leaves)
@@ -109,4 +114,4 @@ def verify_consistency(m: int, n: int, proof: list[bytes], old_root: bytes, new_
             sr = node_hash(sr, c)
         fn >>= 1
         sn >>= 1
-    return fn == 0 and fr == old_root and sr == new_root
+    return sn == 0 and fr == old_root and sr == new_root   # RFC 9162 2.1.4.2 (was fn == 0; see above)
